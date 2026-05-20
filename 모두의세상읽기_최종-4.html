@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>모두의 세상읽기 프로젝트</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ── */
+:root{
+  --bg:#0a0a10;--s1:#13131c;--s2:#1a1a26;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --txt:#e4dfd4;--txt2:#8a8478;--txt3:#4a4840;
+  --gold:#c8a84b;--gold2:#e8c96a;--red:#c03828;
+  --blue:#1e6090;--green:#2a7040;--amber:#a86818;
+  --paper:#f5f1e8;--ink:#18140a;--ink2:#3a3428;--ink3:#7a7060;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+
+/* ════════════════════════════════
+   LAYOUT: TWO PANE
+   Left = form  Right = live slide
+════════════════════════════════ */
+#shell{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* ── TOP BAR ── */
+#bar{
+  height:48px;background:rgba(10,10,16,0.97);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 16px;gap:10px;flex-shrink:0;
+  position:relative;z-index:100;
+}
+.bar-logo{font-family:'Noto Serif KR',serif;font-size:13px;color:var(--gold);white-space:nowrap;flex-shrink:0}
+.bar-logo small{display:block;font-family:'DM Mono',monospace;font-size:9px;color:var(--txt3);letter-spacing:0.1em}
+.bar-sep{width:1px;height:22px;background:var(--border2);flex-shrink:0}
+.bar-steps{display:flex;gap:2px;flex:1;overflow:hidden}
+.step-btn{
+  background:none;border:none;color:var(--txt3);
+  font-family:'Noto Sans KR',sans-serif;font-size:11px;
+  padding:5px 10px;border-radius:4px;cursor:pointer;white-space:nowrap;
+  transition:all .15s;display:flex;align-items:center;gap:5px;
+}
+.step-btn:hover{color:var(--txt);background:rgba(255,255,255,0.04)}
+.step-btn.active{color:var(--gold);background:rgba(200,168,75,0.1);font-weight:500}
+.step-btn .sdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.bar-right{display:flex;gap:6px;flex-shrink:0}
+.brbtn{
+  background:rgba(255,255,255,0.06);border:1px solid var(--border2);
+  color:var(--txt2);border-radius:4px;padding:4px 10px;
+  font-size:11px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;
+  transition:all .15s;white-space:nowrap;
+}
+.brbtn:hover{background:rgba(255,255,255,0.11);color:var(--txt)}
+.brbtn.gold{background:var(--gold);color:#0a0800;font-weight:700;border-color:var(--gold)}
+.brbtn.gold:hover{background:var(--gold2)}
+
+/* ── MAIN SPLIT ── */
+#main{display:flex;flex:1;overflow:hidden}
+
+/* ── LEFT PANEL: FORM ── */
+#form-panel{
+  width:420px;flex-shrink:0;
+  background:var(--paper);overflow-y:auto;
+  border-right:1px solid rgba(0,0,0,0.15);
+  scrollbar-width:thin;scrollbar-color:#ccc8b8 transparent;
+}
+
+/* step sections */
+.step-section{display:none;flex-direction:column}
+.step-section.active{display:flex}
+
+.step-head{
+  background:var(--ink);padding:20px 20px 16px;
+  position:sticky;top:0;z-index:10;
+}
+.step-head-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.step-pill{
+  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.12em;
+  padding:2px 8px;border-radius:2px;text-transform:uppercase;
+}
+.step-head h2{font-family:'Noto Serif KR',serif;font-size:16px;color:#f0ebe0;margin-bottom:4px}
+.step-head p{font-size:11px;color:#6a6050;line-height:1.7}
+
+.form-body{padding:16px;display:flex;flex-direction:column;gap:10px}
+
+/* field */
+.fld{background:#fff;border:1px solid #ddd6c4;border-radius:8px;padding:14px 15px}
+.fld.hi{border-left:3px solid var(--amber)}
+.fld-label{font-size:11px;font-weight:500;color:var(--ink);margin-bottom:6px;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fld-label .sub{font-size:10px;color:var(--ink3);font-weight:400}
+.fld-label .badge{font-size:9px;padding:1px 6px;border-radius:2px;font-family:'DM Mono',monospace}
+textarea.inp{
+  width:100%;border:1.5px solid #e0d8c8;border-radius:5px;
+  padding:9px 10px;font-family:'Noto Sans KR',sans-serif;
+  font-size:13px;color:var(--ink);line-height:1.8;
+  resize:none;outline:none;background:#fcf9f4;
+  transition:border-color .2s;
+}
+textarea.inp:focus{border-color:var(--amber)}
+input.inp{
+  width:100%;border:none;border-bottom:1.5px solid #e0d8c8;
+  background:none;font-family:'Noto Sans KR',sans-serif;
+  font-size:13px;color:var(--ink);padding:4px 0;outline:none;
+  transition:border-color .2s;
+}
+input.inp:focus{border-color:var(--amber)}
+.cnt{text-align:right;font-size:10px;color:var(--ink3);margin-top:3px;font-family:'DM Mono',monospace}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{
+  padding:4px 10px;border:1.5px solid #d8d0bc;border-radius:3px;
+  font-size:11px;cursor:pointer;color:var(--ink3);
+  font-family:'Noto Sans KR',sans-serif;transition:all .15s;background:none;
+}
+.chip:hover{border-color:var(--amber);color:#7a5010}
+.chip.on{background:var(--amber);border-color:var(--amber);color:#fff}
+
+/* info row */
+.info-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 16px;
+  background:#fff;border-bottom:1px solid #e8e0d0}
+.inf-f label{font-size:10px;color:var(--ink3);font-family:'DM Mono',monospace;letter-spacing:0.08em;display:block;margin-bottom:3px}
+
+/* source banner */
+.src-banner{
+  background:var(--ink2);padding:12px 15px;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.src-banner a{
+  display:flex;align-items:center;gap:8px;text-decoration:none;
+  color:#c8a84b;font-size:12px;transition:color .15s;
+}
+.src-banner a:hover{color:var(--gold2)}
+.src-banner small{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.1em;opacity:.6}
+
+/* book list */
+.book-list{padding:10px 14px;display:flex;flex-direction:column;gap:5px}
+.book-row{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;
+  border:1px solid #ddd6c4;border-radius:6px;cursor:pointer;
+  background:#fff;transition:all .15s;
+}
+.book-row:hover{border-color:#b87820;background:#fffaf2}
+.book-row.picked{border-color:var(--amber);background:#fff8ec}
+.book-row.picked .bk-pick{background:var(--amber);color:#fff}
+.bk-pick{
+  width:22px;height:22px;border-radius:50%;border:1.5px solid #d0c8b4;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:#bbb;flex-shrink:0;transition:all .15s;
+}
+.bk-w{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);flex-shrink:0;width:22px}
+.bk-title{font-size:12px;color:var(--ink);font-weight:500;flex:1;line-height:1.3}
+.bk-r{font-size:10px;color:var(--ink3);flex-shrink:0}
+.bk-cat{font-size:9px;padding:1px 6px;border-radius:2px;flex-shrink:0}
+
+.pick-count{
+  font-size:11px;color:var(--ink3);padding:8px 14px;
+  border-bottom:1px solid #e8e0d0;background:#faf6ee;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.pick-count strong{color:var(--amber)}
+
+/* book filter */
+.bk-filter{display:flex;gap:4px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid #e8e0d0}
+.bkf{background:none;border:1px solid #d8d0c0;border-radius:3px;font-size:10px;
+  padding:3px 8px;cursor:pointer;color:var(--ink3);font-family:'Noto Sans KR',sans-serif;transition:all .15s}
+.bkf:hover,.bkf.on{background:var(--amber);border-color:var(--amber);color:#fff}
+
+/* next btn */
+.next-wrap{padding:14px 16px 24px}
+.next-btn{
+  width:100%;padding:11px;border:none;border-radius:7px;
+  font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:13px;
+  cursor:pointer;transition:all .2s;
+}
+.next-btn.primary{background:var(--amber);color:#fff}
+.next-btn.primary:hover{background:#c07828}
+.next-btn.sec{background:#f0ebe0;color:var(--ink2);margin-top:6px}
+.next-btn.sec:hover{background:#e4ddd0}
+
+/* ── RIGHT PANEL: LIVE SLIDES ── */
+#slide-panel{
+  flex:1;overflow:hidden;position:relative;
+  background:#06060c;display:flex;flex-direction:column;
+}
+
+#slide-area{flex:1;overflow:hidden;position:relative}
+
+/* SLIDE */
+.slide{
+  position:absolute;inset:0;display:flex;
+  align-items:center;justify-content:center;padding:40px;
+  opacity:0;transform:translateX(40px);
+  transition:opacity .35s ease,transform .35s ease;
+  pointer-events:none;
+}
+.slide.visible{opacity:1;transform:translateX(0);pointer-events:auto}
+.slide.exit{opacity:0;transform:translateX(-40px)}
+
+/* slide designs */
+.sl-inner{width:100%;max-width:720px;position:relative}
+
+/* TITLE slide */
+.sl-title{text-align:center}
+.sl-title .pre{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.2em;color:var(--gold);margin-bottom:10px;text-transform:uppercase}
+.sl-title h1{font-family:'Noto Serif KR',serif;font-size:clamp(22px,4vw,42px);font-weight:900;line-height:1.2;margin-bottom:14px}
+.sl-title h1 em{color:var(--gold);font-style:normal}
+.sl-title .meta-row{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.sl-title .meta-item{font-size:13px;color:var(--txt2)}
+.sl-title .divider-line{width:60px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:16px auto}
+.sl-title .copy{font-family:'DM Mono',monospace;font-size:10px;color:var(--txt3);letter-spacing:0.1em;margin-top:6px}
+
+/* BOOK slide */
+.sl-books{display:flex;flex-direction:column;gap:14px}
+.sl-books .sl-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.15em;color:var(--gold);text-transform:uppercase;margin-bottom:4px}
+.sl-books h2{font-family:'Noto Serif KR',serif;font-size:20px;font-weight:700;margin-bottom:12px}
+.book-cards-row{display:flex;gap:10px;flex-wrap:wrap}
+.book-slide-card{
+  flex:1;min-width:140px;max-width:220px;
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);
+  border-radius:8px;padding:14px;position:relative;overflow:hidden;
+}
+.book-slide-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.bsc-w{font-family:'DM Mono',monospace;font-size:9px;color:var(--txt3);margin-bottom:6px}
+.bsc-t{font-family:'Noto Serif KR',serif;font-size:13px;font-weight:700;color:var(--txt);line-height:1.4;margin-bottom:4px}
+.bsc-r{font-size:10px;color:var(--txt3)}
+.bsc-cat{font-size:9px;padding:2px 7px;border-radius:2px;margin-top:6px;display:inline-block}
+
+/* CONTENT slide */
+.sl-content-slide{display:flex;flex-direction:column;gap:0}
+.sl-content-slide .sl-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.15em;color:var(--gold);text-transform:uppercase;margin-bottom:8px}
+.sl-content-slide .sl-h{font-family:'Noto Serif KR',serif;font-size:18px;font-weight:700;color:var(--txt);margin-bottom:14px;line-height:1.3}
+.sl-content-slide .sl-body{font-size:clamp(13px,2vw,16px);color:var(--txt);line-height:1.9;white-space:pre-wrap;flex:1}
+.sl-accent-bar{width:3px;background:var(--gold);border-radius:2px;margin-right:16px;flex-shrink:0}
+.sl-row{display:flex;align-items:stretch}
+
+/* REVIEW slide — editorial */
+.sl-review{
+  background:linear-gradient(135deg,rgba(200,168,75,0.06) 0%,transparent 60%);
+  border:1px solid rgba(200,168,75,0.15);border-radius:12px;padding:28px 32px;
+}
+.sl-review .sl-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.15em;color:var(--gold);margin-bottom:8px}
+.sl-review .sl-h{font-family:'Noto Serif KR',serif;font-size:16px;font-weight:700;color:var(--gold2);margin-bottom:16px}
+.sl-review .sl-body{font-family:'Noto Serif KR',serif;font-size:clamp(13px,1.8vw,15px);line-height:2;color:var(--txt);white-space:pre-wrap}
+.quote-mark{font-size:64px;color:rgba(200,168,75,0.12);font-family:Georgia,serif;line-height:0.8;margin-bottom:10px}
+
+/* SPLIT slide */
+.sl-split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sl-split-col{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:16px}
+.sl-split-col .sl-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.12em;color:var(--txt3);margin-bottom:6px;text-transform:uppercase}
+.sl-split-col .sl-body{font-size:clamp(12px,1.6vw,14px);line-height:1.85;white-space:pre-wrap;color:var(--txt)}
+
+/* REFLECTION slide */
+.sl-reflection{
+  background:var(--s2);border:1px solid var(--border2);
+  border-radius:12px;padding:28px 32px;
+}
+.sl-reflection .big-q{font-family:'Noto Serif KR',serif;font-size:clamp(14px,2.5vw,20px);color:var(--gold2);line-height:1.6;margin-bottom:18px;font-style:italic}
+.sl-reflection .sl-body{font-size:clamp(12px,1.7vw,15px);line-height:1.95;color:var(--txt2);white-space:pre-wrap}
+
+/* OUTRO */
+.sl-outro{text-align:center}
+.sl-outro .big{font-family:'Noto Serif KR',serif;font-size:clamp(18px,3.5vw,32px);font-weight:900;color:var(--gold);margin-bottom:12px}
+.sl-outro .sub{font-size:14px;color:var(--txt2);line-height:1.8;margin-bottom:20px}
+.sl-outro .copy{font-family:'DM Mono',monospace;font-size:10px;color:var(--txt3);letter-spacing:0.1em}
+
+/* slide background textures */
+.slide::after{
+  content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle at 80% 20%,rgba(200,168,75,0.04) 0%,transparent 50%),
+  radial-gradient(circle at 20% 80%,rgba(42,107,154,0.04) 0%,transparent 50%);
+  pointer-events:none;
+}
+
+/* ── SLIDE CONTROLS ── */
+#slide-ctrl{
+  height:44px;background:rgba(6,6,12,0.95);border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;flex-shrink:0;
+}
+.sc-left{display:flex;align-items:center;gap:8px}
+.sc-nav{
+  background:rgba(255,255,255,0.06);border:1px solid var(--border2);
+  color:var(--txt2);border-radius:4px;padding:4px 10px;
+  font-size:11px;cursor:pointer;transition:all .15s;
+}
+.sc-nav:hover{background:rgba(255,255,255,0.11);color:var(--txt)}
+.sc-nav:disabled{opacity:.25;cursor:not-allowed}
+.sc-prog{font-family:'DM Mono',monospace;font-size:11px;color:var(--txt3)}
+.sc-dots{display:flex;gap:4px;align-items:center}
+.sc-dot{
+  width:5px;height:5px;border-radius:50%;background:var(--border2);
+  cursor:pointer;transition:all .2s;
+}
+.sc-dot.active{background:var(--gold);width:12px;border-radius:3px}
+.sc-right{display:flex;gap:6px}
+.sc-fullbtn{
+  background:rgba(255,255,255,0.06);border:1px solid var(--border2);
+  color:var(--txt2);border-radius:4px;padding:4px 10px;
+  font-size:11px;cursor:pointer;transition:all .15s;
+}
+.sc-fullbtn:hover{background:rgba(255,255,255,0.11);color:var(--txt)}
+
+/* ── FULLSCREEN OVERRIDE ── */
+:fullscreen #form-panel{display:none}
+:fullscreen #bar{display:none}
+:fullscreen #slide-ctrl{height:36px}
+:fullscreen .slide{padding:60px}
+:-webkit-full-screen #form-panel{display:none}
+:-webkit-full-screen #bar{display:none}
+
+/* ── EMPTY STATE ── */
+.empty-slide{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100%;color:var(--txt3);text-align:center;gap:8px;padding:40px;
+}
+.empty-slide .icon{font-size:48px;opacity:.3}
+.empty-slide p{font-size:13px;line-height:1.7}
+
+/* ── MOBILE ── */
+@media(max-width:800px){
+  #main{flex-direction:column}
+  #form-panel{width:100%;height:50vh;border-right:none;border-bottom:1px solid rgba(0,0,0,.15)}
+  #slide-panel{height:50vh}
+  .bar-steps{display:none}
+}
+
+/* ── PRINT / EXPORT overlay ── */
+#export-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);
+  z-index:999;align-items:center;justify-content:center;
+}
+#export-overlay.show{display:flex}
+.exp-box{background:var(--paper);border-radius:12px;padding:28px 32px;max-width:400px;width:90%;text-align:center}
+.exp-box h3{font-family:'Noto Serif KR',serif;font-size:18px;color:var(--ink);margin-bottom:8px}
+.exp-box p{font-size:12px;color:var(--ink3);line-height:1.7;margin-bottom:20px}
+.exp-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.exp-btn{padding:9px 18px;border-radius:6px;border:none;font-size:12px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;font-weight:500}
+.exp-btn.a{background:var(--amber);color:#fff}
+.exp-btn.b{background:#e8e0d0;color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="shell">
+
+<!-- ── BAR ── -->
+<div id="bar">
+  <div class="bar-logo">
+    모두의 세상읽기
+    <small>Copyright @ All Teachers</small>
+  </div>
+  <div class="bar-sep"></div>
+  <div class="bar-steps">
+    <button class="step-btn active" onclick="goStep(0)" id="sb0">
+      <span class="sdot" style="background:#c03828"></span>책 선택
+    </button>
+    <button class="step-btn" onclick="goStep(1)" id="sb1">
+      <span class="sdot" style="background:#a86818"></span>서평 읽기
+    </button>
+    <button class="step-btn" onclick="goStep(2)" id="sb2">
+      <span class="sdot" style="background:#1e6090"></span>내 서평 쓰기
+    </button>
+    <button class="step-btn" onclick="goStep(3)" id="sb3">
+      <span class="sdot" style="background:#2a7040"></span>진로 연결
+    </button>
+  </div>
+  <div class="bar-right">
+    <button class="brbtn" onclick="saveAll()">💾 저장</button>
+    <button class="brbtn" onclick="loadAll()">📂 불러오기</button>
+    <button class="brbtn" onclick="showExport()">⬇ 제출</button>
+    <button class="brbtn gold" onclick="fullscreen()">⛶ 전체화면 발표</button>
+  </div>
+</div>
+
+<!-- ── MAIN ── -->
+<div id="main">
+
+  <!-- LEFT: FORM -->
+  <div id="form-panel">
+
+    <!-- STEP 0: 내 정보 + 책 선택 -->
+    <div class="step-section active" id="step0">
+      <div class="step-head">
+        <div class="step-head-top">
+          <span class="step-pill" style="background:rgba(192,56,40,.25);color:#e88070">STEP 1</span>
+          <span style="font-size:10px;color:var(--txt3);font-family:'DM Mono',monospace">책 선택</span>
+        </div>
+        <h2>읽을 책을 골라보세요</h2>
+        <p>국회도서관 전문가 서평집에서 2~3권을 선택하세요<br>진로·관심 분야와 연결된 책이 가장 좋습니다</p>
+      </div>
+
+      <!-- 내 정보 -->
+      <div class="info-row">
+        <div class="inf-f"><label>학년·반·번호·이름</label><input class="inp" id="f-name" placeholder="예) 2-3반 15번 홍길동" oninput="buildSlides()"></div>
+        <div class="inf-f"><label>희망 진로 / 관심 분야</label><input class="inp" id="f-career" placeholder="예) 환경공학자 · AI 연구자" oninput="buildSlides()"></div>
+      </div>
+
+      <!-- 국회도서관 링크 -->
+      <div class="src-banner">
+        <a href="https://dl.nanet.go.kr/search/searchInnerDetail.do?controlNo=MONO12023000066757" target="_blank">
+          <span>📚</span>
+          <div>
+            <div style="font-size:12px;font-weight:500">국회전자도서관 — 세상의 변화를 읽는 50책</div>
+            <small>서평 원문 · 목차 · 상세정보 보기 →</small>
+          </div>
+        </a>
+      </div>
+
+      <!-- 필터 -->
+      <div class="bk-filter">
+        <button class="bkf on" onclick="filterBk('all',this)">전체</button>
+        <button class="bkf" onclick="filterBk('사회',this)">사회·정치</button>
+        <button class="bkf" onclick="filterBk('기술',this)">기술·AI</button>
+        <button class="bkf" onclick="filterBk('경제',this)">경제</button>
+        <button class="bkf" onclick="filterBk('문화',this)">문화·역사</button>
+        <button class="bkf" onclick="filterBk('환경',this)">환경·과학</button>
+        <button class="bkf" onclick="filterBk('인문',this)">인문·심리</button>
+      </div>
+      <div class="pick-count">
+        선택된 책: <strong id="pick-cnt">0</strong> / 최대 3권
+        <span style="font-size:10px;color:#aaa">2권 이상 선택 권장</span>
+      </div>
+      <div class="book-list" id="book-list"></div>
+      <div class="next-wrap">
+        <button class="next-btn primary" onclick="goStep(1)">선택 완료 → 서평 읽기</button>
+      </div>
+    </div>
+
+    <!-- STEP 1: 서평 읽고 메모 -->
+    <div class="step-section" id="step1">
+      <div class="step-head">
+        <div class="step-head-top">
+          <span class="step-pill" style="background:rgba(168,104,24,.25);color:#e8a850">STEP 2</span>
+          <span style="font-size:10px;color:var(--txt3);font-family:'DM Mono',monospace">서평 분석</span>
+        </div>
+        <h2>전문가 서평을 읽고</h2>
+        <p>국회도서관 서평집에서 해당 책 서평을 읽은 뒤<br>핵심만 간결하게 메모하세요</p>
+      </div>
+      <div class="form-body">
+
+        <div class="fld hi">
+          <div class="fld-label">
+            🎯 선택 이유
+            <span class="sub">— 진로와의 연결을 한 문장으로</span>
+          </div>
+          <textarea class="inp" id="f-why" rows="3"
+            placeholder="예) 나는 의료 AI를 연구하고 싶은데, 이 책은 AI가 인간의 판단을 어떻게 바꾸는지를 다뤄 내 진로에 직접적으로 닿아 있다."
+            oninput="buildSlides()"></textarea>
+        </div>
+
+        <div class="fld">
+          <div class="fld-label">
+            📝 전문가 서평 핵심 주장
+            <span class="sub">— 서평자가 강조한 것</span>
+          </div>
+          <textarea class="inp" id="f-expert" rows="3"
+            placeholder="예) 서평자 ○○은 이 책이 기술 비관론이 아니라, 사회 구조의 변화를 촉구한다는 점에서 독특하다고 평했다."
+            oninput="buildSlides()"></textarea>
+        </div>
+
+        <div class="fld">
+          <div class="fld-label">
+            💡 내가 다르게 본 것
+            <span class="sub">— 전문가와 다른 나의 시각</span>
+          </div>
+          <textarea class="inp" id="f-myview" rows="3"
+            placeholder="예) 전문가는 정책을 강조했지만, 나는 개인의 습관 변화가 더 현실적인 해결책이라고 생각한다."
+            oninput="buildSlides()"></textarea>
+        </div>
+
+        <div class="fld">
+          <div class="fld-label">❓ 읽고 생긴 질문</div>
+          <textarea class="inp" id="f-question" rows="2"
+            placeholder="예) 알고리즘이 집중력을 빼앗는다면, 알고리즘이 집중력을 돌려줄 수도 있지 않을까?"
+            oninput="buildSlides()"></textarea>
+        </div>
+
+        <div class="next-wrap" style="padding:6px 0 0">
+          <button class="next-btn primary" onclick="goStep(2)">→ 내 서평 쓰기</button>
+          <button class="next-btn sec" onclick="goStep(0)">← 책 다시 선택</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: 내 서평 -->
+    <div class="step-section" id="step2">
+      <div class="step-head">
+        <div class="step-head-top">
+          <span class="step-pill" style="background:rgba(30,96,144,.25);color:#70b0e0">STEP 3</span>
+          <span style="font-size:10px;color:var(--txt3);font-family:'DM Mono',monospace">서평 쓰기</span>
+        </div>
+        <h2>나만의 서평</h2>
+        <p>400~600자 — 소개·분석·연결·추천 구조<br>오른쪽에 발표 슬라이드로 실시간 반영됩니다</p>
+      </div>
+      <div class="form-body">
+
+        <div class="fld hi" style="border-left-color:var(--blue)">
+          <div class="fld-label">
+            ✍️ 서평 제목
+            <span class="badge" style="background:rgba(30,96,144,.15);color:#1e6090">발표 슬라이드 제목이 됩니다</span>
+          </div>
+          <input class="inp" id="f-rtitle" type="text"
+            placeholder="예) 집중력은 훔칠 수 없다 — 우리가 정말 빼앗긴 것"
+            oninput="buildSlides()">
+        </div>
+
+        <div class="fld hi" style="border-left-color:var(--blue)">
+          <div class="fld-label">
+            📖 나만의 서평
+            <span class="sub">— 400~600자</span>
+          </div>
+          <textarea class="inp" id="f-review" rows="14"
+            placeholder="[첫 문장] 독자를 끌어당기는 질문이나 선언으로 시작하세요&#10;&#10;[소개] 이 책이 다루는 것&#10;&#10;[분석] 저자의 주장에 대한 나의 비판적 시각&#10;&#10;[연결] 내 진로·교과와 어떻게 닿아 있는가&#10;&#10;[추천] 어떤 사람에게, 왜"
+            oninput="cntUp('f-review','rv-cnt');buildSlides()"></textarea>
+          <div class="cnt"><span id="rv-cnt">0</span> / 600자</div>
+        </div>
+
+        <div class="next-wrap" style="padding:6px 0 0">
+          <button class="next-btn primary" onclick="goStep(3)">→ 진로 연결</button>
+          <button class="next-btn sec" onclick="goStep(1)">← 서평 분석으로</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: 진로 연결 + 성찰 -->
+    <div class="step-section" id="step3">
+      <div class="step-head">
+        <div class="step-head-top">
+          <span class="step-pill" style="background:rgba(42,112,64,.25);color:#70c880">STEP 4</span>
+          <span style="font-size:10px;color:var(--txt3);font-family:'DM Mono',monospace">진로·성찰</span>
+        </div>
+        <h2>진로·교과와 연결</h2>
+        <p>이 독서가 나의 성장에 어떤 의미인지<br>간결하고 진솔하게 씁니다</p>
+      </div>
+      <div class="form-body">
+
+        <div class="fld hi" style="border-left-color:var(--green)">
+          <div class="fld-label">
+            🎯 진로 또는 교과심화 연결
+            <span class="sub">— 구체적 연결고리</span>
+          </div>
+          <div class="chips" style="margin-bottom:8px">
+            <button class="chip" onclick="chipToggle(this)">진로활동</button>
+            <button class="chip" onclick="chipToggle(this)">국어</button>
+            <button class="chip" onclick="chipToggle(this)">사회·문화</button>
+            <button class="chip" onclick="chipToggle(this)">경제</button>
+            <button class="chip" onclick="chipToggle(this)">정치와법</button>
+            <button class="chip" onclick="chipToggle(this)">통합과학</button>
+            <button class="chip" onclick="chipToggle(this)">생명과학</button>
+            <button class="chip" onclick="chipToggle(this)">정보·AI</button>
+            <button class="chip" onclick="chipToggle(this)">윤리</button>
+            <button class="chip" onclick="chipToggle(this)">세계사</button>
+          </div>
+          <textarea class="inp" id="f-connect" rows="4"
+            placeholder="예) 생명과학 시간에 유전자 편집 기술을 배웠을 때, 이 책의 '코드 브레이커' 챕터가 떠올랐다. CRISPR가 단순한 기술이 아니라 윤리·사회 문제임을 이 책이 먼저 알려주었다."
+            oninput="buildSlides()"></textarea>
+        </div>
+
+        <div class="fld">
+          <div class="fld-label">
+            🌱 성찰 — 읽기 전과 후의 변화
+            <span class="sub">— 3~4문장</span>
+          </div>
+          <textarea class="inp" id="f-reflect" rows="5"
+            placeholder="이 책을 읽기 전 나는 ○○이라고 생각했다.&#10;읽고 나서 ○○이 달라졌다.&#10;앞으로 ○○을 더 탐구하고 싶다."
+            oninput="buildSlides()"></textarea>
+        </div>
+
+        <div class="fld">
+          <div class="fld-label">📣 청중에게 전할 한 문장</div>
+          <input class="inp" id="f-message" type="text"
+            placeholder="예) 우리가 진짜 빼앗긴 건 시간이 아니라 선택할 능력입니다."
+            oninput="buildSlides()">
+        </div>
+
+        <div class="next-wrap" style="padding:6px 0 0">
+          <button class="next-btn primary" onclick="fullscreen()">⛶ 발표 시작 (전체화면)</button>
+          <button class="next-btn sec" onclick="goStep(2)">← 서평으로</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /form-panel -->
+
+  <!-- RIGHT: SLIDE PANEL -->
+  <div id="slide-panel">
+    <div id="slide-area">
+      <!-- slides injected by JS -->
+    </div>
+    <div id="slide-ctrl">
+      <div class="sc-left">
+        <button class="sc-nav" id="sc-prev" onclick="slidePrev()" disabled>◀</button>
+        <span class="sc-prog" id="sc-prog">1 / 1</span>
+        <button class="sc-nav" id="sc-next" onclick="slideNext()">▶</button>
+        <div class="sc-dots" id="sc-dots"></div>
+      </div>
+      <div class="sc-right">
+        <span style="font-size:10px;color:var(--txt3);font-family:'DM Mono',monospace;margin-right:4px">← → 방향키</span>
+        <button class="sc-fullbtn" onclick="fullscreen()">⛶ 전체화면</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- EXPORT OVERLAY -->
+<div id="export-overlay">
+  <div class="exp-box">
+    <h3>📄 활동지 저장</h3>
+    <p>작성한 내용을 HTML 파일로 저장합니다.<br>선생님께 제출하거나 포트폴리오로 보관하세요.</p>
+    <div class="exp-btns">
+      <button class="exp-btn a" onclick="doExport()">⬇ 파일 저장</button>
+      <button class="exp-btn b" onclick="closeExport()">취소</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  BOOK DATA (50권 전체)
+// ══════════════════════════════════════════
+const BOOKS = [
+  {w:1,t:'바다 인류',r:'현재열',f:'문화',k:'역사·해양'},
+  {w:2,t:'노이즈',r:'손성진',f:'기술',k:'AI·의사결정'},
+  {w:3,t:'한국인들의 이상한 행복',r:'김경일',f:'인문',k:'심리·행복'},
+  {w:4,t:'최초의 질문',r:'이장재',f:'기술',k:'혁신·과학정책'},
+  {w:5,t:'부동산, 설계된 절망',r:'양재섭',f:'사회',k:'주거·불평등'},
+  {w:6,t:'코드 브레이커',r:'강정구',f:'기술',k:'유전자편집·생명'},
+  {w:7,t:'시험능력주의',r:'박효민',f:'사회',k:'교육·공정'},
+  {w:8,t:'북한의 건축 사람을 잇다',r:'김두환',f:'문화',k:'건축·남북'},
+  {w:9,t:'프로필 사회',r:'김예란',f:'사회',k:'SNS·정체성'},
+  {w:10,t:'마법의 비행',r:'전중환',f:'인문',k:'진화·상상력'},
+  {w:11,t:'독일은 왜 잘하는가',r:'구춘권',f:'사회',k:'교육·직업'},
+  {w:12,t:'보호받고 있다는 착각',r:'홍남희',f:'기술',k:'빅테크·규제'},
+  {w:13,t:'일본이 선진국에서 탈락하는 날',r:'이창민',f:'경제',k:'엔저·쇠퇴'},
+  {w:14,t:'돌봄이 돌보는 세계',r:'문재우',f:'사회',k:'복지·돌봄'},
+  {w:15,t:'우리는 모두 조금은 이상한 것을 믿는다',r:'양재원',f:'인문',k:'인지편향'},
+  {w:16,t:'세금의 흑역사',r:'홍성훈',f:'경제',k:'조세·역사'},
+  {w:17,t:'알고 있다는 착각',r:'김관욱',f:'인문',k:'인류학·지식'},
+  {w:18,t:'슬픔은 원샷, 매일이 맑음',r:'이한나',f:'인문',k:'감정·회복'},
+  {w:19,t:'집 없는 서민의 주거권',r:'김준희',f:'사회',k:'주거권·복지'},
+  {w:20,t:'문화와 폭력',r:'이인택',f:'문화',k:'젠더·역사'},
+  {w:21,t:'그대의 마음에 닿았습니다',r:'채정호',f:'인문',k:'정신건강·공감'},
+  {w:22,t:'마스크 파노라마',r:'박기범',f:'사회',k:'팬데믹·사회'},
+  {w:23,t:'붕괴의 사회정치학',r:'이명진',f:'사회',k:'위기·구조'},
+  {w:24,t:'서점의 시대',r:'정일영',f:'문화',k:'독서·문화'},
+  {w:25,t:'도시의 생존',r:'강명구',f:'사회',k:'도시·미래'},
+  {w:26,t:'디지털 폭식 사회',r:'지용구',f:'기술',k:'SNS·중독'},
+  {w:27,t:'플랫폼 임팩트 2023',r:'성민규',f:'기술',k:'플랫폼·경쟁'},
+  {w:28,t:'법, 문명의 지도',r:'정애령',f:'사회',k:'법·역사'},
+  {w:29,t:'영화를 빨리 감기로 보는 사람들',r:'정민아',f:'문화',k:'미디어·세대'},
+  {w:30,t:'특권 중산층',r:'신희주',f:'경제',k:'계층·불평등'},
+  {w:31,t:'식민지 건축',r:'박중환',f:'문화',k:'건축·역사'},
+  {w:32,t:'인섹타겟돈',r:'정종국',f:'환경',k:'곤충·생태'},
+  {w:33,t:'에너지 세계사',r:'권승문',f:'환경',k:'에너지·탄소'},
+  {w:34,t:'인류의 여정',r:'이장연',f:'경제',k:'성장·낙관'},
+  {w:35,t:'금리의 역습',r:'박의환',f:'경제',k:'금융·부동산'},
+  {w:36,t:'인공지능 창작과 저작권',r:'이규호',f:'기술',k:'AI·법'},
+  {w:37,t:'초거대 위협',r:'신원문',f:'경제',k:'위험·금융'},
+  {w:38,t:'운이란 무엇인가',r:'이종환',f:'인문',k:'운·성공'},
+  {w:39,t:'각자도사 사회',r:'최은경',f:'사회',k:'죽음·복지'},
+  {w:40,t:'파묻힌 여성',r:'김재윤',f:'문화',k:'고고학·젠더'},
+  {w:41,t:'선동은 쉽고 민주주의는 어렵다',r:'이종곤',f:'사회',k:'민주주의·미디어'},
+  {w:42,t:'도둑맞은 집중력',r:'장형심',f:'기술',k:'집중력·AI'},
+  {w:43,t:'그 많은 개념어는 누가 만들었을까',r:'손지연',f:'문화',k:'언어·번역'},
+  {w:44,t:'과학의 반쪽사',r:'이두갑',f:'환경',k:'과학사·협력'},
+  {w:45,t:'가족을 폐지하라',r:'부영',f:'사회',k:'가족·제도'},
+  {w:46,t:'세습 자본주의 세대',r:'김도균',f:'경제',k:'세습·불평등'},
+  {w:47,t:'언어로 본 한국인의 문화유전자',r:'윤미연',f:'문화',k:'언어·정체성'},
+  {w:48,t:'플랫폼은 안전을 배달하지 않는다',r:'강영선',f:'경제',k:'플랫폼·노동'},
+  {w:49,t:'경성 백화점 상품 박물지',r:'김지희',f:'문화',k:'근대·소비'},
+  {w:50,t:'나는 죽음을 돕는 의사입니다',r:'이지은',f:'인문',k:'의료·윤리'},
+];
+
+const FCLR = {
+  사회:{bg:'rgba(30,96,144,.18)',tc:'#5aadea'},
+  기술:{bg:'rgba(122,74,158,.18)',tc:'#b880f0'},
+  경제:{bg:'rgba(168,104,24,.18)',tc:'#e0a040'},
+  문화:{bg:'rgba(42,112,64,.18)',tc:'#60d080'},
+  환경:{bg:'rgba(42,138,122,.18)',tc:'#50d0b8'},
+  인문:{bg:'rgba(192,56,40,.18)',tc:'#f07060'},
+};
+const FBORDER = {사회:'#1e6090',기술:'#7a4a9e',경제:'#a86818',문화:'#2a7040',환경:'#2a8a7a',인문:'#c03828'};
+
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let pickedBooks = new Set();
+let curStep = 0;
+let slides = [];
+let slideIdx = 0;
+let autoT = null;
+const SK = 'msr3';
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  renderBooks('all');
+  buildSlides();
+  const saved = localStorage.getItem(SK);
+  if (saved) {
+    setTimeout(() => {
+      if (confirm('이전에 저장된 내용이 있습니다. 불러오시겠어요?')) loadAll();
+    }, 500);
+  }
+  document.addEventListener('keydown', onKey);
+});
+
+// ══════════════════════════════════════════
+//  STEP NAV
+// ══════════════════════════════════════════
+function goStep(n) {
+  document.querySelectorAll('.step-section').forEach((s,i) => {
+    s.classList.toggle('active', i === n);
+  });
+  document.querySelectorAll('.step-btn').forEach((b,i) => {
+    b.classList.toggle('active', i === n);
+  });
+  curStep = n;
+  document.getElementById('form-panel').scrollTo(0, 0);
+}
+
+// ══════════════════════════════════════════
+//  BOOK LIST
+// ══════════════════════════════════════════
+function renderBooks(filter) {
+  const list = filter === 'all' ? BOOKS : BOOKS.filter(b => b.f === filter);
+  document.getElementById('book-list').innerHTML = list.map(b => `
+    <div class="book-row ${pickedBooks.has(b.w) ? 'picked' : ''}" id="brow-${b.w}" onclick="toggleBook(${b.w})">
+      <div class="bk-pick">${pickedBooks.has(b.w) ? '✓' : ''}</div>
+      <div class="bk-w">${String(b.w).padStart(2,'0')}주</div>
+      <div class="bk-title">『${b.t}』</div>
+      <div class="bk-r">${b.r}</div>
+      <span class="bk-cat" style="background:${FCLR[b.f].bg};color:${FCLR[b.f].tc}">${b.f}</span>
+    </div>`).join('');
+}
+
+function filterBk(f, btn) {
+  document.querySelectorAll('.bkf').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderBooks(f);
+}
+
+function toggleBook(w) {
+  if (pickedBooks.has(w)) {
+    pickedBooks.delete(w);
+  } else {
+    if (pickedBooks.size >= 3) { alert('최대 3권까지 선택할 수 있습니다.'); return; }
+    pickedBooks.add(w);
+  }
+  document.getElementById('pick-cnt').textContent = pickedBooks.size;
+  // re-render row
+  const row = document.getElementById('brow-' + w);
+  if (row) {
+    row.classList.toggle('picked', pickedBooks.has(w));
+    row.querySelector('.bk-pick').textContent = pickedBooks.has(w) ? '✓' : '';
+  }
+  buildSlides();
+  autoSave();
+}
+
+// ══════════════════════════════════════════
+//  GET FORM VALUES
+// ══════════════════════════════════════════
+function gv(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+function cntUp(src, dst) { const el=document.getElementById(src),d=document.getElementById(dst); if(el&&d)d.textContent=el.value.length; }
+function chipToggle(btn) { btn.classList.toggle('on'); buildSlides(); autoSave(); }
+
+function getSelectedChips() {
+  return [...document.querySelectorAll('.chip.on')].map(c => c.textContent.trim()).join(' · ');
+}
+
+// ══════════════════════════════════════════
+//  BUILD SLIDES (live)
+// ══════════════════════════════════════════
+function buildSlides() {
+  const name = gv('f-name');
+  const career = gv('f-career');
+  const why = gv('f-why');
+  const expert = gv('f-expert');
+  const myview = gv('f-myview');
+  const question = gv('f-question');
+  const rtitle = gv('f-rtitle');
+  const review = gv('f-review');
+  const connect = gv('f-connect');
+  const reflect = gv('f-reflect');
+  const message = gv('f-message');
+  const chips = getSelectedChips();
+
+  const pickedList = BOOKS.filter(b => pickedBooks.has(b.w));
+
+  slides = [];
+
+  // 1. TITLE SLIDE
+  slides.push({
+    type: 'title',
+    data: { name, career, books: pickedList }
+  });
+
+  // 2. BOOKS SLIDE (only if books picked)
+  if (pickedList.length) {
+    slides.push({ type: 'books', data: { books: pickedList } });
+  }
+
+  // 3. WHY / MOTIVATION
+  if (why) {
+    slides.push({
+      type: 'content',
+      data: {
+        label: '선택 이유',
+        h: '왜 이 책을 골랐는가',
+        body: why,
+        accent: FBORDER[pickedList[0]?.f] || '#c8a84b'
+      }
+    });
+  }
+
+  // 4. EXPERT vs MY VIEW
+  if (expert || myview) {
+    slides.push({
+      type: 'split',
+      data: {
+        left: { label: '전문가 서평의 시각', body: expert || '(작성 중)' },
+        right: { label: '나의 시각', body: myview || '(작성 중)' }
+      }
+    });
+  }
+
+  // 5. QUESTION
+  if (question) {
+    slides.push({
+      type: 'question',
+      data: { label: '독서 후 생긴 질문', q: question }
+    });
+  }
+
+  // 6. REVIEW SLIDE
+  if (rtitle || review) {
+    slides.push({
+      type: 'review',
+      data: {
+        title: rtitle || '나만의 서평',
+        body: review || '(서평 작성 중...)'
+      }
+    });
+  }
+
+  // 7. CONNECT
+  if (connect || chips) {
+    slides.push({
+      type: 'content',
+      data: {
+        label: chips ? `연계 영역: ${chips}` : '진로·교과 연결',
+        h: '이 책과 나의 진로·교과',
+        body: connect || '(작성 중)',
+        accent: '#2a7040'
+      }
+    });
+  }
+
+  // 8. REFLECTION
+  if (reflect) {
+    slides.push({
+      type: 'reflection',
+      data: {
+        label: '성찰',
+        body: reflect
+      }
+    });
+  }
+
+  // 9. MESSAGE / OUTRO
+  slides.push({
+    type: 'outro',
+    data: {
+      message: message || '이 책을 꼭 읽어보세요.',
+      name,
+      career
+    }
+  });
+
+  renderAllSlides();
+}
+
+// ══════════════════════════════════════════
+//  RENDER SLIDES
+// ══════════════════════════════════════════
+function renderAllSlides() {
+  const area = document.getElementById('slide-area');
+  area.innerHTML = '';
+
+  if (!slides.length) {
+    area.innerHTML = `<div class="empty-slide"><div class="icon">📖</div><p>왼쪽 활동지를 작성하면<br>여기에 발표 슬라이드가 실시간으로 만들어집니다</p></div>`;
+    return;
+  }
+
+  slides.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'slide' + (i === slideIdx ? ' visible' : '');
+    div.id = 'slide-' + i;
+    div.innerHTML = buildSlideHTML(s);
+    area.appendChild(div);
+  });
+
+  // clamp slideIdx
+  if (slideIdx >= slides.length) slideIdx = slides.length - 1;
+  updateControls();
+  updateDots();
+}
+
+function buildSlideHTML(s) {
+  const { type, data } = s;
+
+  if (type === 'title') {
+    const booksStr = data.books.map(b => `<span style="background:${FCLR[b.f]?.bg||'rgba(255,255,255,.07)'};color:${FCLR[b.f]?.tc||'#aaa'};padding:2px 10px;border-radius:3px;font-size:12px;margin:2px">『${b.t}』</span>`).join('');
+    return `<div class="sl-inner sl-title">
+      <div class="pre">모두의 세상읽기 프로젝트</div>
+      <h1>${data.name ? `<em>${data.name}</em>의 ` : ''}독서 발표</h1>
+      <div class="divider-line"></div>
+      ${data.books.length ? `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:14px">${booksStr}</div>` : '<div style="color:rgba(255,255,255,.3);font-size:13px;margin-bottom:14px">← 왼쪽에서 책을 선택하세요</div>'}
+      <div class="meta-row">
+        ${data.career ? `<span class="meta-item">🎯 ${data.career}</span>` : ''}
+        ${data.name ? `<span class="meta-item">· ${data.name}</span>` : ''}
+      </div>
+      <div class="copy" style="margin-top:14px">Copyright @ All Teachers · 국회전자도서관 세상의 변화를 읽는 50책</div>
+    </div>`;
+  }
+
+  if (type === 'books') {
+    const cards = data.books.map(b => `
+      <div class="book-slide-card" style="border-top-color:${FBORDER[b.f]||'#c8a84b'}">
+        <div class="bsc-w">${String(b.w).padStart(2,'0')}주차 · ${b.f}</div>
+        <div class="bsc-t">『${b.t}』</div>
+        <div class="bsc-r">서평 / ${b.r}</div>
+        <span class="bsc-cat" style="background:${FCLR[b.f]?.bg};color:${FCLR[b.f]?.tc}">${b.k}</span>
+      </div>`).join('');
+    return `<div class="sl-inner sl-books">
+      <div class="sl-label">선택한 책</div>
+      <h2>이번에 읽은 책</h2>
+      <div class="book-cards-row">${cards}</div>
+      <div style="margin-top:16px;font-size:12px;color:rgba(255,255,255,.3)">
+        📚 국회전자도서관 『세상의 변화를 읽는 50책 : #한 주 한 책 챌린지』
+      </div>
+    </div>`;
+  }
+
+  if (type === 'content') {
+    const esc = (t) => (t||'').replace(/</g,'&lt;');
+    return `<div class="sl-inner">
+      <div class="sl-content-slide">
+        <div class="sl-label">${esc(data.label)}</div>
+        <div class="sl-h">${esc(data.h)}</div>
+        <div class="sl-row">
+          <div class="sl-accent-bar" style="background:${data.accent||'#c8a84b'}"></div>
+          <div class="sl-body">${esc(data.body)}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if (type === 'split') {
+    const esc = t => (t||'').replace(/</g,'&lt;');
+    return `<div class="sl-inner">
+      <div class="sl-split">
+        <div class="sl-split-col">
+          <div class="sl-label">${esc(data.left.label)}</div>
+          <div class="sl-body">${esc(data.left.body)}</div>
+        </div>
+        <div class="sl-split-col" style="border-color:rgba(200,168,75,.2)">
+          <div class="sl-label" style="color:var(--gold)">★ ${esc(data.right.label)}</div>
+          <div class="sl-body" style="color:var(--gold2)">${esc(data.right.body)}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if (type === 'question') {
+    const esc = t => (t||'').replace(/</g,'&lt;');
+    return `<div class="sl-inner">
+      <div class="sl-reflection">
+        <div class="sl-label" style="color:var(--txt3)">${esc(data.label)}</div>
+        <div class="big-q">❓ ${esc(data.q)}</div>
+        <div class="sl-body" style="font-size:12px;color:var(--txt3)">이 질문이 나를 계속 생각하게 만든다.</div>
+      </div>
+    </div>`;
+  }
+
+  if (type === 'review') {
+    const esc = t => (t||'').replace(/</g,'&lt;');
+    return `<div class="sl-inner">
+      <div class="sl-review">
+        <div class="sl-label">나만의 서평</div>
+        <div class="quote-mark">"</div>
+        <div class="sl-h">${esc(data.title)}</div>
+        <div class="sl-body">${esc(data.body)}</div>
+      </div>
+    </div>`;
+  }
+
+  if (type === 'reflection') {
+    const esc = t => (t||'').replace(/</g,'&lt;');
+    return `<div class="sl-inner">
+      <div class="sl-reflection">
+        <div class="sl-label">${esc(data.label)}</div>
+        <div class="sl-body">${esc(data.body)}</div>
+      </div>
+    </div>`;
+  }
+
+  if (type === 'outro') {
+    const esc = t => (t||'').replace(/</g,'&lt;');
+    return `<div class="sl-inner sl-outro">
+      <div style="font-size:48px;margin-bottom:16px">💬</div>
+      <div class="big">"${esc(data.message)}"</div>
+      <div class="sub">
+        ${data.career ? `🎯 미래 ${esc(data.career)}을 꿈꾸며` : ''}
+        ${data.name ? `<br>${esc(data.name)}` : ''}
+      </div>
+      <div class="copy">모두의 세상읽기 프로젝트 · Copyright @ All Teachers</div>
+    </div>`;
+  }
+
+  return '<div class="sl-inner"></div>';
+}
+
+// ══════════════════════════════════════════
+//  SLIDE NAVIGATION
+// ══════════════════════════════════════════
+function gotoSlide(n) {
+  if (n < 0 || n >= slides.length) return;
+  const old = document.getElementById('slide-' + slideIdx);
+  if (old) { old.classList.remove('visible'); old.classList.add('exit'); setTimeout(()=>old.classList.remove('exit'),400); }
+  slideIdx = n;
+  const next = document.getElementById('slide-' + slideIdx);
+  if (next) { requestAnimationFrame(() => next.classList.add('visible')); }
+  updateControls();
+  updateDots();
+}
+function slidePrev() { gotoSlide(slideIdx - 1); }
+function slideNext() { gotoSlide(slideIdx + 1); }
+
+function updateControls() {
+  const prev = document.getElementById('sc-prev');
+  const next = document.getElementById('sc-next');
+  const prog = document.getElementById('sc-prog');
+  if (prev) prev.disabled = slideIdx === 0;
+  if (next) next.disabled = slideIdx >= slides.length - 1;
+  if (prog) prog.textContent = `${slideIdx + 1} / ${slides.length}`;
+}
+function updateDots() {
+  const wrap = document.getElementById('sc-dots');
+  if (!wrap) return;
+  wrap.innerHTML = slides.map((_, i) =>
+    `<div class="sc-dot ${i===slideIdx?'active':''}" onclick="gotoSlide(${i})"></div>`
+  ).join('');
+}
+
+function onKey(e) {
+  if (['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); slideNext(); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); slidePrev(); }
+  if (e.key === 'f' || e.key === 'F') fullscreen();
+  if (e.key === 'Escape' && document.fullscreenElement) document.exitFullscreen();
+}
+
+// ══════════════════════════════════════════
+//  FULLSCREEN
+// ══════════════════════════════════════════
+function fullscreen() {
+  if (!document.fullscreenElement) {
+    document.getElementById('slide-panel').requestFullscreen?.() ||
+    document.getElementById('slide-panel').webkitRequestFullscreen?.();
+  } else {
+    document.exitFullscreen?.();
+  }
+}
+
+// ══════════════════════════════════════════
+//  SAVE / LOAD
+// ══════════════════════════════════════════
+function collectData() {
+  return {
+    name: gv('f-name'), career: gv('f-career'),
+    why: gv('f-why'), expert: gv('f-expert'),
+    myview: gv('f-myview'), question: gv('f-question'),
+    rtitle: gv('f-rtitle'), review: gv('f-review'),
+    connect: gv('f-connect'), reflect: gv('f-reflect'),
+    message: gv('f-message'),
+    books: [...pickedBooks],
+    chips: [...document.querySelectorAll('.chip.on')].map(c=>c.textContent.trim()),
+    step: curStep
+  };
+}
+function applyData(d) {
+  const set = (id,v) => { const el=document.getElementById(id); if(el&&v!==undefined)el.value=v; };
+  set('f-name',d.name); set('f-career',d.career);
+  set('f-why',d.why); set('f-expert',d.expert);
+  set('f-myview',d.myview); set('f-question',d.question);
+  set('f-rtitle',d.rtitle); set('f-review',d.review);
+  set('f-connect',d.connect); set('f-reflect',d.reflect);
+  set('f-message',d.message);
+  pickedBooks = new Set(d.books || []);
+  document.getElementById('pick-cnt').textContent = pickedBooks.size;
+  if (d.chips) {
+    document.querySelectorAll('.chip').forEach(c => {
+      if (d.chips.includes(c.textContent.trim())) c.classList.add('on');
+    });
+  }
+  cntUp('f-review','rv-cnt');
+  renderBooks('all');
+  buildSlides();
+  if (d.step !== undefined) goStep(d.step);
+}
+function autoSave() {
+  clearTimeout(autoT);
+  autoT = setTimeout(() => { try { localStorage.setItem(SK, JSON.stringify(collectData())); } catch(e){} }, 600);
+}
+function saveAll() {
+  try { localStorage.setItem(SK, JSON.stringify(collectData())); alert('✅ 저장되었습니다'); }
+  catch(e) { alert('저장 실패'); }
+}
+function loadAll() {
+  const raw = localStorage.getItem(SK);
+  if (!raw) { alert('저장된 내용이 없습니다'); return; }
+  applyData(JSON.parse(raw));
+}
+
+// ══════════════════════════════════════════
+//  EXPORT
+// ══════════════════════════════════════════
+function showExport() { document.getElementById('export-overlay').classList.add('show'); }
+function closeExport() { document.getElementById('export-overlay').classList.remove('show'); }
+function doExport() {
+  const d = collectData();
+  const name = d.name || '학생';
+  const date = new Date().toLocaleDateString('ko-KR');
+  const pickedList = BOOKS.filter(b => pickedBooks.has(b.w));
+
+  function row(label, val) {
+    if (!val || !String(val).trim()) return '';
+    return `<div class="f"><b>${label}</b><p>${String(val).replace(/</g,'&lt;').replace(/\n/g,'<br>')}</p></div>`;
+  }
+
+  const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">
+<title>모두의 세상읽기 — ${name}</title>
+<style>
+body{font-family:'Malgun Gothic',sans-serif;max-width:760px;margin:40px auto;padding:24px;color:#18140a;line-height:1.85}
+.cover{text-align:center;padding:36px 0 28px;border-bottom:3px solid #c8a84b;margin-bottom:28px}
+.cover .pre{font-size:14px;color:#888;margin-bottom:4px}
+.cover h1{font-size:24px;font-weight:900;margin-bottom:8px}
+.cover .copy{font-size:11px;color:#c8a84b;border:1px solid #c8a84b;display:inline-block;padding:3px 12px;border-radius:3px;margin-top:6px;letter-spacing:.08em}
+.books{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;justify-content:center}
+.bk{border:1px solid #ddd6c0;border-radius:6px;padding:10px 14px;font-size:12px;min-width:140px}
+.bk strong{display:block;font-size:13px;margin-bottom:2px}
+h2{font-size:14px;background:#f0ebe0;padding:6px 12px;border-left:4px solid #c8a84b;margin:22px 0 10px}
+.f{margin-bottom:12px;padding:11px 14px;border:1px solid #ddd6c4;border-radius:6px}
+.f b{font-size:11px;color:#888;display:block;margin-bottom:4px;letter-spacing:.06em}
+.f p{font-size:13px;margin:0}
+.review-box{border-left:4px solid #c03828;background:#fdf9f4;padding:14px 16px;margin:12px 0;border-radius:0 6px 6px 0}
+.review-box h3{font-size:15px;margin-bottom:8px;color:#18140a}
+.review-box p{font-size:13px;line-height:1.9;white-space:pre-wrap}
+footer{margin-top:32px;padding-top:14px;border-top:1px solid #e8e0d0;font-size:11px;color:#aaa;text-align:center}
+</style></head><body>
+<div class="cover">
+  <div class="pre">모두의</div>
+  <h1>세상읽기 프로젝트 독서 활동지</h1>
+  <div style="font-size:13px;color:#666;margin-bottom:4px">${name}${d.career ? ' · 희망 진로: ' + d.career : ''}</div>
+  <div style="font-size:12px;color:#999">제출일: ${date}</div>
+  <div class="copy">Copyright @ All Teachers</div>
+</div>
+${pickedList.length ? `<div class="books">${pickedList.map(b=>`<div class="bk"><strong>『${b.t}』</strong>서평 / ${b.r}<br><span style="font-size:10px;color:#888">${b.f} · ${b.k}</span></div>`).join('')}</div>` : ''}
+<h2>선택 이유 & 진로 연결</h2>
+${row('이 책을 고른 이유',d.why)}
+<h2>서평 분석</h2>
+${row('전문가 서평의 핵심',d.expert)}
+${row('나의 시각',d.myview)}
+${row('독서 후 생긴 질문',d.question)}
+<h2>나만의 서평</h2>
+${d.rtitle || d.review ? `<div class="review-box"><h3>${(d.rtitle||'나만의 서평').replace(/</g,'&lt;')}</h3><p>${(d.review||'').replace(/</g,'&lt;')}</p></div>` : ''}
+<h2>진로·교과 연결 & 성찰</h2>
+${d.chips?.length ? row('연계 영역', d.chips.join(' · ')) : ''}
+${row('진로·교과와의 연결',d.connect)}
+${row('성찰 — 읽기 전·후 변화',d.reflect)}
+${row('청중에게 전할 한 문장',d.message)}
+<footer>모두의 세상읽기 프로젝트 · Copyright @ All Teachers<br>
+국회전자도서관 『세상의 변화를 읽는 50책』 참고</footer>
+</body></html>`;
+
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `세상읽기_${name}_${date.replace(/\./g,'-')}.html`;
+  a.click();
+  closeExport();
+}
+
+// auto-save on any input
+document.addEventListener('input', autoSave);
+</script>
+</body>
+</html>
